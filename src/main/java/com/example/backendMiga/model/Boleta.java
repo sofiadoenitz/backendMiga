@@ -24,7 +24,7 @@ public class Boleta {
     @Column(nullable = false)
     private LocalDateTime fecha;
 
-        @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 

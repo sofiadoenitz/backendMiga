@@ -9,6 +9,7 @@ import com.example.backendMiga.model.Boleta;
 import com.example.backendMiga.model.EstadoBoleta;
 import com.example.backendMiga.model.TipoEntrega;
 
+
 public record BoletaResponse(
     Long id,
         LocalDateTime fecha,
@@ -42,7 +43,7 @@ public record BoletaResponse(
                 b.getRegion(),
                 b.getComuna(),
                 b.getIndicaciones(),
-                b.getTotal(),
+                b.getTotal(),s
                 b.getEstado(),
                 b.getDetalles().stream().map(DetalleBoletaResponse::desde).toList()
         );

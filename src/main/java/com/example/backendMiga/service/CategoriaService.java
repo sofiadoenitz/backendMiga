@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import com.example.backendMiga.dto.CategoriaRequest;
 import com.example.backendMiga.dto.CategoriaResponse;
+import com.example.backendMiga.exception.RecursoNoEncontradoException;
+import com.example.backendMiga.exception.ReglaNegocioException;
 import com.example.backendMiga.model.Categoria;
 import com.example.backendMiga.repository.CategoriaRepository;
 import com.example.backendMiga.repository.ProductoRepository;

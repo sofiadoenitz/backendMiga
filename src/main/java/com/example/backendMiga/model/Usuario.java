@@ -17,7 +17,7 @@ public class Usuario {
     private Long id;
 
     /** Sin puntos ni guion, ej: 19011022K. */
-    @Column(nullable = false, unique = true, length = 9)
+    @Column(unique = true, length = 9)
     private String run;
 
     @Column(nullable = false, length = 50)

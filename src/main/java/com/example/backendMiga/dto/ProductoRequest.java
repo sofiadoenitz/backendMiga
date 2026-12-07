@@ -20,8 +20,7 @@ public record ProductoRequest(
         @Size(max = 500, message = "La descripción no puede superar 500 caracteres")
         String descripcion,
 
-        @No
-        tNull(message = "El precio es obligatorio")
+        @NotNull(message = "El precio es obligatorio")
         @DecimalMin(value = "0", message = "El precio no puede ser negativo")
         BigDecimal precio,
 

@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.example.backendMiga.model.TipoEntrega;
+import com.example.backendMiga.validation.Patrones;
 
 import jakarta.validation.*;
 import jakarta.validation.constraints.*;

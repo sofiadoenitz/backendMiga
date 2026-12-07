@@ -3,11 +3,13 @@ package com.example.backendMiga.dto;
 import java.time.LocalDate;
 
 import com.example.backendMiga.model.Rol;
+import com.example.backendMiga.validation.RunValido;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import com.example.backendMiga.validation.Patrones;
 
 public record UsuarioRequest(
             @NotBlank(message = "El RUN es obligatorio")

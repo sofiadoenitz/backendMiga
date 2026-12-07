@@ -1,15 +1,20 @@
 package com.example.backendMiga.service;
 
+import java.util.List;
+import java.util.Objects;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.backendMiga.dto.UsuarioRequest;
 import com.example.backendMiga.dto.UsuarioResponse;
+import com.example.backendMiga.exception.RecursoNoEncontradoException;
+import com.example.backendMiga.exception.ReglaNegocioException;
 import com.example.backendMiga.model.Rol;
 import com.example.backendMiga.model.Usuario;
 import com.example.backendMiga.repository.UsuarioRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -51,10 +56,10 @@ private final UsuarioRepository usuarioRepository;
         String run = normalizarRun(req.run());
         String correo = req.correo().trim().toLowerCase();
 
-        if (!usuario.getRun().equals(run) && usuarioRepository.existsByRun(run)) {
+        if (!Objects.equals(usuario.getRun(), run) && usuarioRepository.existsByRun(run)) {
             throw new ReglaNegocioException("Ya existe un usuario con el RUN " + run);
         }
-        if (!usuario.getCorreo().equals(correo) && usuarioRepository.existsByCorreo(correo)) {
+        if (!Objects.equals(usuario.getCorreo(), correo) && usuarioRepository.existsByCorreo(correo)) {
             throw new ReglaNegocioException("El correo " + correo + " ya está registrado");
         }
 
