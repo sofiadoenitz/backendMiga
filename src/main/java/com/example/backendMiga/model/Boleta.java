@@ -1,0 +1,95 @@
+package com.example.backendMiga.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity 
+@Table(name = "boleta")
+@Getter 
+@Setter 
+@NoArgsConstructor 
+@AllArgsConstructor
+@Builder  
+public class Boleta {
+    @Id 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private LocalDateTime fecha;
+
+        @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
+
+    // --- Datos del comprador (se copian aunque tenga cuenta: es un registro histórico) ---
+    @Column(nullable = false, length = 50)
+    private String nombreCliente;
+
+    @Column(nullable = false, length = 100)
+    private String apellidosCliente;
+
+    @Column(nullable = false, length = 100)
+    private String correoCliente;
+
+    // --- Entrega ---
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TipoEntrega tipoEntrega;
+
+    /** Día en que el cliente quiere su pedido. */
+    @Column(nullable = false)
+    private LocalDate fechaEntrega;
+
+    @Column(length = 300)
+    private String calle;
+
+    @Column(length = 50)
+    private String departamento;
+
+    @Column(length = 100)
+    private String region;
+
+    @Column(length = 100)
+    private String comuna;
+
+    @Column(length = 300)
+    private String indicaciones;
+
+    // --- Totales y estado ---
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal total;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EstadoBoleta estado;
+
+    /**
+     * Una boleta tiene muchos detalles.
+     * cascade = ALL: al guardar la boleta se guardan sus detalles.
+     * orphanRemoval: si se quita un detalle de la lista, se borra de la BD.
+     */
+    @Builder.Default
+    @OneToMany(mappedBy = "boleta", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DetalleBoleta> detalles = new ArrayList<>();
+
+    /** Fecha automática al insertar. */
+    @PrePersist
+    void prePersist() {
+        if (fecha == null) {
+            fecha = LocalDateTime.now();
+        }
+    }
+
+    /** Agrega un detalle manteniendo ambos lados de la relación sincronizados. */
+    public void agregarDetalle(DetalleBoleta detalle) {
+        detalle.setBoleta(this);
+        detalles.add(detalle);
+    }
+}
