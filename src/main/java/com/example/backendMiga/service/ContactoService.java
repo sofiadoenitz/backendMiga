@@ -9,7 +9,7 @@ import com.example.backendMiga.dto.ContactoResponse;
 import com.example.backendMiga.model.Contacto;
 import com.example.backendMiga.repository.ContactoRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service

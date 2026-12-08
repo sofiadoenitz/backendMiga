@@ -12,7 +12,7 @@ import com.example.backendMiga.model.Categoria;
 import com.example.backendMiga.repository.CategoriaRepository;
 import com.example.backendMiga.repository.ProductoRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service

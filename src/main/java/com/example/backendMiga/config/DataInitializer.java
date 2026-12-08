@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.boot.CommandLineRunner;
 
 import com.example.backendMiga.model.Categoria;
 import com.example.backendMiga.model.Producto;
@@ -13,12 +14,13 @@ import com.example.backendMiga.repository.CategoriaRepository;
 import com.example.backendMiga.repository.ProductoRepository;
 import com.example.backendMiga.repository.UsuarioRepository;
 
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor 
-public class DataInitializer {
+public class DataInitializer implements CommandLineRunner {
     private final CategoriaRepository categoriaRepository;
     private final ProductoRepository productoRepository;
     private final UsuarioRepository usuarioRepository;

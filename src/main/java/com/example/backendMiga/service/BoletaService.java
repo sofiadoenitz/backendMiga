@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.example.backendMiga.dto.BoletaRequest;
 import com.example.backendMiga.dto.BoletaResponse;
 import com.example.backendMiga.dto.DetalleBoletaResponse;
+import com.example.backendMiga.model.DetalleBoleta;
 import com.example.backendMiga.dto.ItemCompraRequest;
 import com.example.backendMiga.exception.RecursoNoEncontradoException;
 import com.example.backendMiga.exception.ReglaNegocioException;
@@ -21,7 +22,7 @@ import com.example.backendMiga.repository.BoletaRepository;
 import com.example.backendMiga.repository.ProductoRepository;
 import com.example.backendMiga.repository.UsuarioRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -114,7 +115,7 @@ public class BoletaService {
             BigDecimal subtotal = precioUnitario.multiply(BigDecimal.valueOf(item.cantidad()));
             total = total.add(subtotal);
 
-            boleta.agregarDetalle(DetalleBoletaResponse.builder()
+            boleta.agregarDetalle(DetalleBoleta.builder()
                     .producto(producto)
                     .cantidad(item.cantidad())
                     .precioUnitario(precioUnitario)
@@ -174,7 +175,7 @@ public class BoletaService {
             throw new ReglaNegocioException("La orden ya está " + actual + " y no se puede modificar");
         }
         if (nuevoEstado == EstadoBoleta.RECHAZADA) {
-            for (DetalleBoletaResponse detalle : boleta.getDetalles()) {
+            for (DetalleBoleta detalle : boleta.getDetalles()) {
                 Producto producto = detalle.getProducto();
                 producto.setStock(producto.getStock() + detalle.getCantidad());
             }

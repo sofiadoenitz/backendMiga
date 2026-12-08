@@ -2,6 +2,7 @@ package com.example.backendMiga.dto;
 
 import java.math.BigDecimal;
 
+import com.example.backendMiga.model.DetalleBoleta;
 
 public record DetalleBoletaResponse(
         Long productoId,
@@ -13,7 +14,7 @@ public record DetalleBoletaResponse(
         BigDecimal subtotal,
         String mensajePersonalizado
 ) {
-    public static DetalleBoletaResponse desde(DetalleBoletaResponse d) {
+    public static DetalleBoletaResponse desde(DetalleBoleta d) {
         return new DetalleBoletaResponse(
                 d.getProducto().getId(),
                 d.getProducto().getCodigo(),
