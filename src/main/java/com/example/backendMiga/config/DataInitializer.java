@@ -1,15 +1,22 @@
 package com.example.backendMiga.config;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.boot.CommandLineRunner;
 
+import com.example.backendMiga.model.Boleta;
 import com.example.backendMiga.model.Categoria;
+import com.example.backendMiga.model.DetalleBoleta;
 import com.example.backendMiga.model.Producto;
 import com.example.backendMiga.model.Rol;
 import com.example.backendMiga.model.Usuario;
+import com.example.backendMiga.repository.BoletaRepository;
 import com.example.backendMiga.repository.CategoriaRepository;
 import com.example.backendMiga.repository.ProductoRepository;
 import com.example.backendMiga.repository.UsuarioRepository;
@@ -21,20 +28,86 @@ import lombok.RequiredArgsConstructor;
 @Component
 @RequiredArgsConstructor 
 public class DataInitializer implements CommandLineRunner {
+    private static final BigDecimal UMBRAL_EURO_LEGACY = new BigDecimal("500");
+    private static final BigDecimal FACTOR_CLP = new BigDecimal("1000");
+
+    private final BoletaRepository boletaRepository;
     private final CategoriaRepository categoriaRepository;
     private final ProductoRepository productoRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     @Transactional
     public void run(String... args) {
+        relajarColumnasLegacy();
         if (usuarioRepository.count() == 0) {
             cargarUsuarios();
         }
         if (categoriaRepository.count() == 0) {
             cargarCatalogo();
         }
+        migrarPreciosLegacyAClp();
+    }
+
+    private void relajarColumnasLegacy() {
+        Map<String, Set<String>> columnasActuales = Map.of(
+                "boleta", Set.of("id", "fecha", "usuario_id", "nombre_cliente", "apellidos_cliente", "correo_cliente",
+                        "tipo_entrega", "fecha_entrega", "calle", "departamento", "region", "comuna",
+                        "indicaciones", "total", "estado"),
+                "detalle_boleta", Set.of("id", "boleta_id", "producto_id", "cantidad", "precio_unitario",
+                        "subtotal", "mensaje_personalizado"),
+                "producto", Set.of("id", "codigo", "nombre", "descripcion", "precio", "precio_oferta", "en_oferta",
+                        "stock", "stock_critico", "porciones", "personalizable", "alergenos", "imagen",
+                        "activo", "categoria_id")
+        );
+        for (Map.Entry<String, Set<String>> entry : columnasActuales.entrySet()) {
+            String tabla = entry.getKey();
+            Set<String> permitidas = entry.getValue();
+            List<Map<String, Object>> cols = jdbcTemplate.queryForList(
+                    "SELECT COLUMN_NAME, COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS "
+                            + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? "
+                            + "AND IS_NULLABLE = 'NO' AND COLUMN_DEFAULT IS NULL "
+                            + "AND EXTRA NOT LIKE '%auto_increment%'",
+                    tabla
+            );
+            for (Map<String, Object> col : cols) {
+                String nombre = String.valueOf(col.get("COLUMN_NAME"));
+                String tipo = String.valueOf(col.get("COLUMN_TYPE"));
+                if (!permitidas.contains(nombre.toLowerCase())) {
+                    jdbcTemplate.execute("ALTER TABLE `" + tabla + "` MODIFY COLUMN `" + nombre + "` " + tipo + " NULL");
+                }
+            }
+        }
+    }
+
+    private void migrarPreciosLegacyAClp() {
+        for (Producto p : productoRepository.findAll()) {
+            if (esMontoLegacy(p.getPrecio())) {
+                p.setPrecio(p.getPrecio().multiply(FACTOR_CLP));
+            }
+            if (esMontoLegacy(p.getPrecioOferta())) {
+                p.setPrecioOferta(p.getPrecioOferta().multiply(FACTOR_CLP));
+            }
+        }
+        for (Boleta b : boletaRepository.findAll()) {
+            if (esMontoLegacy(b.getTotal())) {
+                b.setTotal(b.getTotal().multiply(FACTOR_CLP));
+                for (DetalleBoleta d : b.getDetalles()) {
+                    if (esMontoLegacy(d.getPrecioUnitario())) {
+                        d.setPrecioUnitario(d.getPrecioUnitario().multiply(FACTOR_CLP));
+                    }
+                    if (esMontoLegacy(d.getSubtotal())) {
+                        d.setSubtotal(d.getSubtotal().multiply(FACTOR_CLP));
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean esMontoLegacy(BigDecimal monto) {
+        return monto != null && monto.compareTo(BigDecimal.ZERO) > 0 && monto.compareTo(UMBRAL_EURO_LEGACY) < 0;
     }
 
     private void cargarUsuarios() {

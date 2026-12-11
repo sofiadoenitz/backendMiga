@@ -10,7 +10,9 @@ import jakarta.validation.*;
 import jakarta.validation.constraints.*;
 
 public record BoletaRequest(
- @Size(max = 50)
+        Long usuarioId,
+
+        @Size(max = 50)
         String nombreCliente,
 
         @Size(max = 100)

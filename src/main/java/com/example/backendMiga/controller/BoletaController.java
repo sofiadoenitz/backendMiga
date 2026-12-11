@@ -33,11 +33,16 @@ public class BoletaController {
 
     /** Compras del cliente con sesión iniciada. */
     @GetMapping("/mis-compras")
-    public ResponseEntity<List<BoletaResponse>> misCompras(Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    public ResponseEntity<List<BoletaResponse>> misCompras(
+            Principal principal,
+            @RequestParam(required = false) Long usuarioId) {
+        if (principal != null) {
+            return ResponseEntity.ok(boletaService.misCompras(principal.getName()));
         }
-        return ResponseEntity.ok(boletaService.misCompras(principal.getName()));
+        if (usuarioId != null) {
+            return ResponseEntity.ok(boletaService.historialUsuario(usuarioId));
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
     // ---------- Administración (ADMIN y VENDEDOR pueden ver) ----------

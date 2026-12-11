@@ -45,8 +45,9 @@ public class BoletaService {
      */
     @Transactional
     public BoletaResponse comprar(BoletaRequest req, String correoUsuario) {
-        Usuario usuario = (correoUsuario == null) ? null
-                : usuarioRepository.findByCorreo(correoUsuario).orElse(null);
+        Usuario usuario = (correoUsuario != null)
+                ? usuarioRepository.findByCorreo(correoUsuario).orElse(null)
+                : (req.usuarioId() != null ? usuarioRepository.findById(req.usuarioId()).orElse(null) : null);
 
         // 1. Datos del comprador: si inició sesión, lo que falte se completa con su cuenta.
         String nombre = primeroConTexto(req.nombreCliente(), usuario != null ? usuario.getNombre() : null);

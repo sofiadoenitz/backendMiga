@@ -39,7 +39,7 @@ public class Boleta {
     private String correoCliente;
 
     // --- Entrega ---
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = TipoEntregaConverter.class)
     @Column(nullable = false, length = 20)
     private TipoEntrega tipoEntrega;
 

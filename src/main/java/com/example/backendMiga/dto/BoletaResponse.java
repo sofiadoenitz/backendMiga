@@ -8,7 +8,6 @@ import java.util.List;
 import com.example.backendMiga.model.Boleta;
 import com.example.backendMiga.model.EstadoBoleta;
 import com.example.backendMiga.model.TipoEntrega;
-import com.example.backendMiga.dto.UsuarioResponse;
 
 
 public record BoletaResponse(

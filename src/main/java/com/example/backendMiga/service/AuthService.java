@@ -46,7 +46,16 @@ public class AuthService {
         if (!u.isActivo()) throw new ReglaNegocioException("Tu cuenta está desactivada");
         return UsuarioResponse.desde(u);
     }
-
+        /** Login con correo y contraseña. El mensaje es el mismo si falla el correo o la contraseña. */
+        public UsuarioResponse login(String correo, String password) {
+            Usuario u = usuarioRepository.findByCorreo(correo.trim().toLowerCase())
+                    .orElseThrow(() -> new ReglaNegocioException("Correo o contraseña incorrectos"));
+            if (!passwordEncoder.matches(password, u.getPassword()))
+                throw new ReglaNegocioException("Correo o contraseña incorrectos");
+            if (!u.isActivo()) throw new ReglaNegocioException("Tu cuenta está desactivada");
+            return UsuarioResponse.desde(u);
+        }
+        
     private static String texto(Object valor, String porDefecto) {
         return valor instanceof String s && !s.isBlank() ? s.trim() : porDefecto;
     }
