@@ -47,7 +47,7 @@ public class BoletaService {
     public BoletaResponse comprar(BoletaRequest req, String correoUsuario) {
         Usuario usuario = (correoUsuario != null)
                 ? usuarioRepository.findByCorreo(correoUsuario).orElse(null)
-                : (req.usuarioId() != null ? usuarioRepository.findById(req.usuarioId()).orElse(null) : null);
+                : null;
 
         // 1. Datos del comprador: si inició sesión, lo que falte se completa con su cuenta.
         String nombre = primeroConTexto(req.nombreCliente(), usuario != null ? usuario.getNombre() : null);
@@ -142,6 +142,16 @@ public class BoletaService {
 
     public BoletaResponse obtener(Long id) {
         return BoletaResponse.desde(buscar(id));
+    }
+
+    public BoletaResponse obtenerParaUsuario(Long id, String correoUsuario) {
+        Boleta boleta = buscar(id);
+        boolean esDueno = boleta.getCorreoCliente().equalsIgnoreCase(correoUsuario)
+                || (boleta.getUsuario() != null && boleta.getUsuario().getCorreo().equalsIgnoreCase(correoUsuario));
+        if (!esDueno) {
+            throw new RecursoNoEncontradoException("Boleta no encontrada: " + id);
+        }
+        return BoletaResponse.desde(boleta);
     }
 
     /** "Mis compras" del cliente con sesión iniciada. */

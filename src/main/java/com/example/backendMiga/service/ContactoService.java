@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.backendMiga.dto.ContactoRequest;
 import com.example.backendMiga.dto.ContactoResponse;
+import com.example.backendMiga.exception.RecursoNoEncontradoException;
 import com.example.backendMiga.model.Contacto;
 import com.example.backendMiga.repository.ContactoRepository;
 
@@ -30,5 +31,13 @@ public class ContactoService {
 
     public List<ContactoResponse> listar() {
         return contactoRepository.findAllByOrderByFechaDesc().stream().map(ContactoResponse::desde).toList();
+    }
+
+    @Transactional
+    public ContactoResponse marcarLeido(Long id) {
+        Contacto contacto = contactoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Mensaje no encontrado: " + id));
+        contacto.setLeido(true);
+        return ContactoResponse.desde(contacto);
     }
 }

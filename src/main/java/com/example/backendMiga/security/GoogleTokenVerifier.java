@@ -14,15 +14,20 @@ import java.util.List;
 @Component
 public class GoogleTokenVerifier {
 
+    private final String clientId;
     private final GoogleIdTokenVerifier verifier;
 
-    public GoogleTokenVerifier(@Value("${app.google.client-id}") String clientId) {
+    public GoogleTokenVerifier(@Value("${app.google.client-id:}") String clientId) {
+        this.clientId = clientId == null ? "" : clientId.trim();
         this.verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), GsonFactory.getDefaultInstance())
-                .setAudience(List.of(clientId))
+                .setAudience(this.clientId.isEmpty() ? List.of() : List.of(this.clientId))
                 .build();
     }
 
     public GoogleIdToken.Payload verificar(String idToken) {
+        if (clientId.isEmpty()) {
+            throw new ReglaNegocioException("Falta configurar GOOGLE_CLIENT_ID en el servidor");
+        }
         GoogleIdToken token;
         try {
             token = verifier.verify(idToken);

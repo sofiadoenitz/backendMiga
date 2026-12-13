@@ -28,6 +28,10 @@ public class Contacto {
     @Column(nullable = false)
     private LocalDateTime fecha;
 
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "BOOLEAN NOT NULL DEFAULT FALSE")
+    private boolean leido = false;
+
     @PrePersist
     void prePersist() {
         if (fecha == null) {

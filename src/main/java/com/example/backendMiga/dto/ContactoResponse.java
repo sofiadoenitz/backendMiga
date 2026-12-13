@@ -9,9 +9,10 @@ public record ContactoResponse(
         String nombre,
         String correo,
         String comentario,
-        LocalDateTime fecha
+        LocalDateTime fecha,
+        boolean leido
 ) {
     public static ContactoResponse desde(Contacto c) {
-        return new ContactoResponse(c.getId(), c.getNombre(), c.getCorreo(), c.getComentario(), c.getFecha());
+        return new ContactoResponse(c.getId(), c.getNombre(), c.getCorreo(), c.getComentario(), c.getFecha(), c.isLeido());
     }
 }

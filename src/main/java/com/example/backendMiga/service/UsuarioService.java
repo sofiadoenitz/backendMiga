@@ -82,6 +82,13 @@ private final UsuarioRepository usuarioRepository;
         buscar(id).setActivo(false);
     }
 
+    @Transactional
+    public UsuarioResponse reactivar(Long id) {
+        Usuario u = buscar(id);
+        u.setActivo(true);
+        return UsuarioResponse.desde(u);
+    }
+
     // ---------- Apoyo ----------
 
     private Usuario crearConRol(UsuarioRequest req, Rol rol) {

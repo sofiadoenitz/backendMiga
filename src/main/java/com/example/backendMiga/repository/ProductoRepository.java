@@ -26,6 +26,6 @@ public interface ProductoRepository extends JpaRepository<Producto, Long>{
     List<Producto> findByNombreContainingIgnoreCaseAndActivoTrue(String texto);
 
     /** Vista "stock crítico" del admin. */
-    @Query("SELECT p FROM Producto p WHERE p.stockCritico IS NOT NULL AND p.stock <= p.stockCritico")
+    @Query("SELECT p FROM Producto p WHERE p.activo = true AND p.stockCritico IS NOT NULL AND p.stock <= p.stockCritico")
     List<Producto> findStockCritico();
 }
