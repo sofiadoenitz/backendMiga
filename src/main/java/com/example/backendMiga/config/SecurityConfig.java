@@ -67,6 +67,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/boletas/*").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/boletas/*/estado").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/boletas/*/estado").hasRole("ADMIN")
+                        // Onepay: iniciar (con o sin cuenta), retorno de Transbank y consulta del resultado por token
+                        .requestMatchers("/api/v1/pagos/onepay/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/contacto").permitAll()
                         .requestMatchers("/api/v1/contacto/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/usuarios/**").hasRole("ADMIN")

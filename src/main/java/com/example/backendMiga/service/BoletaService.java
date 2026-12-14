@@ -15,6 +15,7 @@ import com.example.backendMiga.exception.RecursoNoEncontradoException;
 import com.example.backendMiga.exception.ReglaNegocioException;
 import com.example.backendMiga.model.Boleta;
 import com.example.backendMiga.model.EstadoBoleta;
+import com.example.backendMiga.model.MetodoPago;
 import com.example.backendMiga.model.Producto;
 import com.example.backendMiga.model.TipoEntrega;
 import com.example.backendMiga.model.Usuario;
@@ -45,6 +46,17 @@ public class BoletaService {
      */
     @Transactional
     public BoletaResponse comprar(BoletaRequest req, String correoUsuario) {
+        Boleta boleta = construirBoleta(req, correoUsuario, EstadoBoleta.PAGADA, MetodoPago.TARJETA);
+        return BoletaResponse.desde(boletaRepository.save(boleta));
+    }
+
+    /**
+     * Valida el pedido, descuenta (reserva) el stock y arma la boleta con el estado indicado.
+     * No la guarda: quien la llama decide cuándo hacerlo. Debe ejecutarse dentro de una transacción.
+     * La usa también el pago con Onepay, que crea la boleta en PENDIENTE_PAGO.
+     */
+    @Transactional
+    public Boleta construirBoleta(BoletaRequest req, String correoUsuario, EstadoBoleta estadoInicial, MetodoPago metodoPago) {
         Usuario usuario = (correoUsuario != null)
                 ? usuarioRepository.findByCorreo(correoUsuario).orElse(null)
                 : null;
@@ -81,7 +93,8 @@ public class BoletaService {
                 .region(region)
                 .comuna(comuna)
                 .indicaciones(req.indicaciones())
-                .estado(EstadoBoleta.PAGADA)
+                .estado(estadoInicial)
+                .metodoPago(metodoPago)
                 .total(BigDecimal.ZERO)
                 .build();
 
@@ -131,7 +144,7 @@ public class BoletaService {
         }
 
         boleta.setTotal(total);
-        return BoletaResponse.desde(boletaRepository.save(boleta));
+        return boleta;
     }
 
     // ---------- Consultas ----------
@@ -185,17 +198,29 @@ public class BoletaService {
         if (actual == EstadoBoleta.ENTREGADA || actual == EstadoBoleta.RECHAZADA) {
             throw new ReglaNegocioException("La orden ya está " + actual + " y no se puede modificar");
         }
+        if (nuevoEstado == EstadoBoleta.PENDIENTE_PAGO) {
+            throw new ReglaNegocioException("El estado PENDIENTE_PAGO lo asigna solo el proceso de pago");
+        }
+        if (actual == EstadoBoleta.PENDIENTE_PAGO && nuevoEstado != EstadoBoleta.RECHAZADA) {
+            throw new ReglaNegocioException("La orden espera la confirmación de Onepay: solo se puede rechazar");
+        }
         if (nuevoEstado == EstadoBoleta.RECHAZADA) {
-            for (DetalleBoleta detalle : boleta.getDetalles()) {
-                Producto producto = detalle.getProducto();
-                producto.setStock(producto.getStock() + detalle.getCantidad());
-            }
+            devolverStock(boleta);
         }
         boleta.setEstado(nuevoEstado);
         return BoletaResponse.desde(boleta);
     }
 
     // ---------- Apoyo ----------
+
+    /** Devuelve al inventario las unidades de una boleta rechazada o cuyo pago no se completó. */
+    @Transactional
+    public void devolverStock(Boleta boleta) {
+        for (DetalleBoleta detalle : boleta.getDetalles()) {
+            Producto producto = detalle.getProducto();
+            producto.setStock(producto.getStock() + detalle.getCantidad());
+        }
+    }
 
     private Boleta buscar(Long id) {
         return boletaRepository.findById(id)

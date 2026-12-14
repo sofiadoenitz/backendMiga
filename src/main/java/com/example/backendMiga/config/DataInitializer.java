@@ -42,6 +42,7 @@ public class DataInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         relajarColumnasLegacy();
+        estadoBoletaComoVarchar();
         if (usuarioRepository.count() == 0) {
             cargarUsuarios();
         }
@@ -79,6 +80,22 @@ public class DataInitializer implements CommandLineRunner {
                     jdbcTemplate.execute("ALTER TABLE `" + tabla + "` MODIFY COLUMN `" + nombre + "` " + tipo + " NULL");
                 }
             }
+        }
+    }
+
+    /**
+     * Hibernate crea los @Enumerated en MySQL como ENUM('PAGADA', ...) y ddl-auto=update no los amplía.
+     * Se pasan a VARCHAR para admitir estados nuevos (PENDIENTE_PAGO de Onepay).
+     */
+    private void estadoBoletaComoVarchar() {
+        List<String> tipos = jdbcTemplate.queryForList(
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+                        + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'boleta' "
+                        + "AND COLUMN_NAME IN ('estado', 'metodo_pago') AND DATA_TYPE = 'enum'",
+                String.class);
+        for (String columna : tipos) {
+            String nulo = "estado".equalsIgnoreCase(columna) ? "NOT NULL" : "NULL";
+            jdbcTemplate.execute("ALTER TABLE `boleta` MODIFY COLUMN `" + columna + "` VARCHAR(20) " + nulo);
         }
     }
 
