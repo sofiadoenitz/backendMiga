@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.example.backendMiga.model.Boleta;
 import com.example.backendMiga.model.EstadoBoleta;
+import com.example.backendMiga.model.MetodoPago;
 import com.example.backendMiga.model.TipoEntrega;
 
 
@@ -26,6 +27,9 @@ public record BoletaResponse(
         String indicaciones,
         BigDecimal total,
         EstadoBoleta estado,
+        MetodoPago metodoPago,
+        String codigoAutorizacion,
+        String motivoRechazo,
         List<DetalleBoletaResponse> detalles
 ) {
     public static BoletaResponse desde(Boleta b) {
@@ -45,6 +49,9 @@ public record BoletaResponse(
                 b.getIndicaciones(),
                 b.getTotal(),
                 b.getEstado(),
+                b.getMetodoPago() != null ? b.getMetodoPago() : MetodoPago.TARJETA,
+                b.getCodigoAutorizacion(),
+                b.getMotivoRechazo(),
                 b.getDetalles().stream().map(DetalleBoletaResponse::desde).toList()
         );
     } 

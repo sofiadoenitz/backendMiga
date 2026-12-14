@@ -6,6 +6,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -66,9 +69,30 @@ public class Boleta {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal total;
 
+    // VARCHAR (no ENUM de MySQL) para poder agregar estados nuevos sin migrar la columna a mano.
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
     private EstadoBoleta estado;
+
+    // --- Pago ---
+    /** null en boletas antiguas (anteriores a Onepay): se consideran TARJETA. */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 20)
+    private MetodoPago metodoPago;
+
+    /** Token de la transacción Webpay/Onepay. Sirve para confirmar el pago y consultar el resultado. */
+    @Column(length = 100, unique = true)
+    private String pagoToken;
+
+    /** Código de autorización que entrega Transbank cuando el pago se aprueba. */
+    @Column(length = 20)
+    private String codigoAutorizacion;
+
+    /** Motivo cuando el pago no se completa o la orden se rechaza. */
+    @Column(length = 300)
+    private String motivoRechazo;
 
     /**
      * Una boleta tiene muchos detalles.
